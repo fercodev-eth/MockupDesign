@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedicalAudit — Sistema Auditor Blockchain</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #060B14;
+    --bg-surface: #0D1626;
+    --bg-card: #111D33;
+    --bg-hover: #172240;
+    --border: rgba(59,130,246,0.12);
+    --border-bright: rgba(59,130,246,0.3);
+    --blue: #3B82F6;
+    --blue-dim: rgba(59,130,246,0.15);
+    --green: #10B981;
+    --green-dim: rgba(16,185,129,0.12);
+    --red: #EF4444;
+    --red-dim: rgba(239,68,68,0.12);
+    --amber: #F59E0B;
+    --amber-dim: rgba(245,158,11,0.12);
+    --slate: #64748B;
+    --slate-dim: rgba(100,116,139,0.15);
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #475569;
+    --font: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 60px;
+    background: rgba(6,11,20,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--blue), #6366F1);
+    clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .logo-icon::after {
+    content: '⬡';
+    position: absolute;
+    font-size: 22px;
+    color: white;
+    opacity: 0.9;
+  }
+
+  .nav-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .network-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: var(--green-dim);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--green);
+    font-family: var(--mono);
+  }
+
+  .pulse {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+    50% { opacity: 0.8; box-shadow: 0 0 0 5px rgba(16,185,129,0); }
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+  }
+
+  .nav-tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+  .nav-tab.active { color: var(--blue); background: var(--blue-dim); }
+
+  .bell-btn {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+
+  .bell-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    background: var(--red);
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--bg-base);
+  }
+
+  .user-avatar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .avatar-circle {
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, var(--blue), #6366F1);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .user-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 32px;
+  }
+
+  /* PAGE HEADER */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .refresh-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: var(--mono);
+  }
+
+  .countdown {
+    color: var(--blue);
+    font-weight: 600;
+    min-width: 26px;
+  }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s;
+    cursor: default;
+  }
+
+  .kpi-card:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-1px);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    border-radius: 12px 0 0 12px;
+  }
+
+  .kpi-card.blue::before { background: var(--blue); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.red::before { background: var(--red); box-shadow: 0 0 20px rgba(239,68,68,0.25); }
+  .kpi-card.slate::before { background: var(--slate); }
+
+  .kpi-card.red { box-shadow: 0 0 0 1px rgba(239,68,68,0.1), inset 0 0 30px rgba(239,68,68,0.04); }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .kpi-card.blue .kpi-value { color: var(--text-primary); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-card.red .kpi-value { color: var(--red); }
+  .kpi-card.slate .kpi-value { color: var(--text-secondary); }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  .kpi-icon {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-size: 22px;
+    opacity: 0.2;
+  }
+
+  /* FILTERS */
+  .filters-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    flex: 1;
+    min-width: 220px;
+    max-width: 300px;
+  }
+
+  .filter-input input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 13px;
+    width: 100%;
+  }
+
+  .filter-input input::placeholder { color: var(--text-muted); }
+
+  .filter-select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .filter-btn {
+    padding: 8px 18px;
+    background: var(--blue);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover { background: #2563EB; }
+
+  .filter-chips {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .chip {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--mono);
+    letter-spacing: 0.3px;
+  }
+
+  .chip.blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(59,130,246,0.2); }
+  .chip.green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
+  .chip.red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+  .chip.slate { background: var(--slate-dim); color: var(--slate); border: 1px solid rgba(100,116,139,0.2); }
+  .chip.amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+
+  /* TABLE */
+  .table-wrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .table-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .table-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    padding: 11px 20px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  tbody tr:hover { background: var(--bg-hover); }
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody tr.alert-row {
+    background: rgba(239,68,68,0.04);
+  }
+
+  tbody tr.alert-row:hover {
+    background: rgba(239,68,68,0.08);
+  }
+
+  td {
+    padding: 14px 20px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  .patient-id {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  .event-type {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+
+  .hash-cell {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    letter-spacing: -0.3px;
+  }
+
+  .tx-cell {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(59,130,246,0.3);
+  }
+
+  .date-cell {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+
+  .action-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .action-btn {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+
+  .action-btn:hover {
+    border-color: var(--border-bright);
+    background: var(--bg-hover);
+  }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .pagination-info {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  .pagination-btns {
+    display: flex;
+    gap: 4px;
+  }
+
+  .page-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--text-secondary);
+    transition: all 0.15s;
+  }
+
+  .page-btn:hover, .page-btn.active {
+    background: var(--blue-dim);
+    border-color: rgba(59,130,246,0.3);
+    color: var(--blue);
+  }
+
+  /* BOTTOM PANELS */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title span {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* VERIFY MODULE */
+  .verify-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .verify-field {
+    flex: 1;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .verify-field:focus { border-color: var(--blue); }
+  .verify-field::placeholder { color: var(--text-muted); }
+
+  .verify-btn {
+    padding: 10px 18px;
+    background: var(--blue);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .verify-btn:hover { background: #2563EB; }
+
+  .verify-result {
+    background: var(--green-dim);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .verify-result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .integrity-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .hash-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .hash-box {
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 10px;
+  }
+
+  .hash-box-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .hash-value {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    word-break: break-all;
+    line-height: 1.5;
+  }
+
+  /* ALERT DETAIL */
+  .alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .alert-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .alert-item:hover { border-color: var(--border-bright); }
+
+  .alert-item.critical {
+    background: rgba(239,68,68,0.05);
+    border-color: rgba(239,68,68,0.15);
+  }
+
+  .alert-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .alert-content { flex: 1; }
+  .alert-title { font-size: 12px; font-weight: 600; }
+  .alert-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-family: var(--mono); }
+  .alert-time { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+
+  /* DRAWER */
+  .drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    display: none;
+    backdrop-filter: blur(4px);
+  }
+
+  .drawer-overlay.open { display: block; }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 560px;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    z-index: 201;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-y: auto;
+  }
+
+  .drawer.open { transform: translateX(0); }
+
+  .drawer-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg-surface);
+    z-index: 1;
+  }
+
+  .drawer-title { font-size: 15px; font-weight: 700; }
+  .drawer-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; font-family: var(--mono); }
+
+  .close-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+  }
+
+  .close-btn:hover { border-color: var(--border-bright); color: var(--text-primary); }
+
+  .drawer-body { padding: 24px; }
+
+  .drawer-patient {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .drawer-patient-id {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: var(--mono);
+    letter-spacing: -1px;
+  }
+
+  .hash-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .hash-compare-box {
+    padding: 14px;
+    border-radius: 8px;
+  }
+
+  .hash-compare-box.prev {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+
+  .hash-compare-box.next {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+  }
+
+  .hash-compare-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  .hash-compare-box.prev .hash-compare-label { color: var(--red); }
+  .hash-compare-box.next .hash-compare-label { color: var(--amber); }
+
+  .hash-full {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.6;
+    word-break: break-all;
+    color: var(--text-secondary);
+  }
+
+  .mismatch-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--red);
+    margin-bottom: 20px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .detail-item {
+    padding: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .detail-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .detail-value {
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--text-primary);
+  }
+
+  .detail-value.link { color: var(--blue); }
+
+  .drawer-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn-outline-blue {
+    flex: 1;
+    padding: 10px;
+    background: none;
+    border: 1px solid rgba(59,130,246,0.4);
+    border-radius: 8px;
+    color: var(--blue);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .btn-outline-blue:hover { background: var(--blue-dim); }
+
+  .btn-solid-red {
+    flex: 1;
+    padding: 10px;
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    color: var(--red);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .btn-solid-red:hover { background: rgba(239,68,68,0.25); }
+
+  .btn-outline-slate {
+    flex: 1;
+    padding: 10px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .btn-outline-slate:hover { background: var(--slate-dim); }
+
+  .activity-log { }
+
+  .activity-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .activity-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-time {
+    font-family: var(--mono);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .activity-text { color: var(--text-secondary); }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi-card { animation: fadeInUp 0.4s ease both; }
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.1s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.2s; }
+
+  tbody tr {
+    animation: fadeInUp 0.3s ease both;
+  }
+
+  tbody tr:nth-child(1) { animation-delay: 0.1s; }
+  tbody tr:nth-child(2) { animation-delay: 0.15s; }
+  tbody tr:nth-child(3) { animation-delay: 0.2s; }
+  tbody tr:nth-child(4) { animation-delay: 0.25s; }
+  tbody tr:nth-child(5) { animation-delay: 0.3s; }
+  tbody tr:nth-child(6) { animation-delay: 0.35s; }
+
+  .divider { height: 1px; background: var(--border); margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-icon"></div>
+    MedicalAudit
+  </div>
+
+  <div class="nav-center">
+    <div class="network-badge">
+      <div class="pulse"></div>
+      Besu · QBFT · 4/4 nodos ✓
+    </div>
+  </div>
+
+  <div class="nav-right">
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showView('dashboard')">Dashboard</button>
+      <button class="nav-tab" onclick="showView('verify')">Verificar</button>
+      <button class="nav-tab" onclick="showView('admin')">Administración</button>
+    </div>
+    <div class="bell-btn">🔔<div class="bell-badge">3</div></div>
+    <div class="user-avatar">
+      <div class="avatar-circle">AC</div>
+      <span class="user-label">Auditor Clínico</span>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN DASHBOARD VIEW -->
+<main id="view-dashboard">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Eventos de Auditoría</div>
+      <div class="page-subtitle">Registro de integridad clínica · Hyperledger Besu</div>
+    </div>
+    <div class="refresh-chip">
+      🔄 Actualización automática en <span class="countdown" id="countdown">60s</span>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card blue">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-label">Total de Eventos</div>
+      <div class="kpi-value">1.284</div>
+      <div class="kpi-sub">Últimos 30 días</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-label">Cambios Justificados</div>
+      <div class="kpi-value">847</div>
+      <div class="kpi-sub">CAMBIO_JUSTIFICADO</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Alertas Activas</div>
+      <div class="kpi-value">12</div>
+      <div class="kpi-sub">ALERTA_MODIFICACIÓN</div>
+    </div>
+    <div class="kpi-card slate">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-label">Sin Cambios</div>
+      <div class="kpi-value">425</div>
+      <div class="kpi-sub">SIN_CAMBIOS</div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters-bar">
+    <div class="filter-input">
+      <span style="color:var(--text-muted)">🔍</span>
+      <input type="text" placeholder="Buscar por ID de Paciente...">
+    </div>
+    <div class="filter-select">
+      Clasificación ▾
+    </div>
+    <div class="filter-select">
+      📅 Desde — Hasta ▾
+    </div>
+    <button class="filter-btn">Aplicar Filtros</button>
+    <div class="filter-chips">
+      <span class="chip blue">NUEVO_REGISTRO</span>
+      <span class="chip green">CAMBIO_JUSTIFICADO</span>
+      <span class="chip red">ALERTA_MODIFICACIÓN</span>
+      <span class="chip slate">SIN_CAMBIOS</span>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrapper">
+    <div class="table-header-row">
+      <div class="table-title">Registros de Auditoría</div>
+      <div class="table-count">1.284 resultados · 20 por página</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Paciente</th>
+          <th>Clasificación</th>
+          <th>Hash Nuevo</th>
+          <th>TX Blockchain</th>
+          <th>Fecha y Hora</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr onclick="openDrawer('P-1001','CAMBIO_JUSTIFICADO')">
+          <td>
+            <div class="patient-id">P-1001</div>
+            <div class="event-type">ALTA_MEDICA</div>
+          </td>
+          <td><span class="chip green">CAMBIO_JUSTIFICADO</span></td>
+          <td class="hash-cell">3a7fc9d2...d921</td>
+          <td class="tx-cell">0x4c2...fa8</td>
+          <td class="date-cell">13/03/2026 14:32</td>
+          <td><div class="action-btns"><div class="action-btn">👁</div><div class="action-btn">⛓</div></div></td>
+        </tr>
+        <tr class="alert-row" onclick="openDrawer('P-2847','ALERTA_MODIFICACIÓN')">
+          <td>
+            <div class="patient-id">P-2847</div>
+            <div class="event-type">ALTA_MEDICA</div>
+          </td>
+          <td><span class="chip red">ALERTA_MODIFICACIÓN</span></td>
+          <td class="hash-cell">9b1ed4c8...4472</td>
+          <td class="tx-cell">0x8d1...c33</td>
+          <td class="date-cell">13/03/2026 13:18</td>
+          <td><div class="action-btns"><div class="action-btn">👁</div><div class="action-btn">⛓</div></div></td>
+        </tr>
+        <tr onclick="openDrawer('P-0392','NUEVO_REGISTRO')">
+          <td>
+            <div class="patient-id">P-0392</div>
+            <div class="event-type">PRIMER REGISTRO</div>
+          </td>
+          <td><span class="chip blue">NUEVO_REGISTRO</span></td>
+          <td class="hash-cell">a4c93ddb...2201</td>
+          <td class="tx-cell">0x1f7...b90</td>
+          <td class="date-cell">13/03/2026 11:05</td>
+          <td><div class="action-btns"><div class="action-btn">👁</div><div class="action-btn">⛓</div></div></td>
+        </tr>
+        <tr onclick="openDrawer('P-1547','SIN_CAMBIOS')">
+          <td>
+            <div class="patient-id">P-1547</div>
+            <div class="event-type">ALTA_MEDICA</div>
+          </td>
+          <td><span class="chip slate">SIN_CAMBIOS</span></td>
+          <td class="hash-cell">6d3a8814...8814</td>
+          <td class="tx-cell">0x9e4...221</td>
+          <td class="date-cell">13/03/2026 09:47</td>
+          <td><div class="action-btns"><div class="action-btn">👁</div><div class="action-btn">⛓</div></div></td>
+        </tr>
+        <tr onclick="openDrawer('P-3311','CAMBIO_JUSTIFICADO')">
+          <td>
+            <div class="patient-id">P-3311</div>
+            <div class="event-type">CORRECCION_ERROR</div>
+          </td>
+          <td><span class="chip green">CAMBIO_JUSTIFICADO</span></td>
+          <td class="hash-cell">f91bc2e7...3390</td>
+          <td class="tx-cell">0x2a9...d47</td>
+          <td class="date-cell">13/03/2026 08:21</td>
+          <td><div class="action-btns"><div class="action-btn">👁</div><div class="action-btn">⛓</div></div></td>
+        </tr>
+        <tr class="alert-row" onclick="openDrawer('P-4482','ALERTA_MODIFICACIÓN')">
+          <td>
+            <div class="patient-id">P-4482</div>
+            <div class="event-type">ACTUALIZACION</div>
+          </td>
+          <td><span class="chip red">ALERTA_MODIFICACIÓN</span></td>
+          <td class="hash-cell">c72f1a39...7741</td>
+          <td class="tx-cell">0x5c3...e81</td>
+          <td class="date-cell">12/03/2026 22:14</td>
+          <td><div class="action-btns"><div class="action-btn">👁</div><div class="action-btn">⛓</div></div></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination">
+      <div class="pagination-info">Mostrando 1–20 de 1.284 resultados</div>
+      <div class="pagination-btns">
+        <div class="page-btn">‹</div>
+        <div class="page-btn active">1</div>
+        <div class="page-btn">2</div>
+        <div class="page-btn">3</div>
+        <div class="page-btn">…</div>
+        <div class="page-btn">65</div>
+        <div class="page-btn">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM PANELS -->
+  <div class="bottom-grid">
+    <!-- VERIFY PANEL -->
+    <div class="panel">
+      <div class="panel-title">🔍 Verificación Rápida <span>Auditoría bajo demanda</span></div>
+      <div class="verify-input-row">
+        <input class="verify-field" type="text" placeholder="Ej: P-1001" id="verifyInput">
+        <button class="verify-btn" onclick="runVerify()">Verificar →</button>
+      </div>
+      <div class="verify-result" id="verifyResult">
+        <div class="verify-result-top">
+          <div class="integrity-badge">✓ ÍNTEGRO — P-1001</div>
+          <span style="font-size:12px;color:var(--text-muted);font-family:var(--mono)">14:35:22 · Bloque #482.931</span>
+        </div>
+        <div class="hash-row">
+          <div class="hash-box">
+            <div class="hash-box-label">Hash Actual (HIS)</div>
+            <div class="hash-value">3a7fc9d21e884fab9b1ed4c84...ced76</div>
+          </div>
+          <div class="hash-box">
+            <div class="hash-box-label">Hash Blockchain</div>
+            <div class="hash-value">3a7fc9d21e884fab9b1ed4c84...ced76</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS PANEL -->
+    <div class="panel">
+      <div class="panel-title">🚨 Alertas Recientes <span>Requieren atención</span></div>
+      <div class="alert-list">
+        <div class="alert-item critical" onclick="openDrawer('P-2847','ALERTA_MODIFICACIÓN')">
+          <div class="alert-dot" style="background:var(--red)"></div>
+          <div class="alert-content">
+            <div class="alert-title">Modificación no justificada — P-2847</div>
+            <div class="alert-sub">ALTA_MEDICA · Hash mismatch detectado</div>
+          </div>
+          <div class="alert-time">13:18</div>
+        </div>
+        <div class="alert-item critical" onclick="openDrawer('P-4482','ALERTA_MODIFICACIÓN')">
+          <div class="alert-dot" style="background:var(--red)"></div>
+          <div class="alert-content">
+            <div class="alert-title">Modificación no justificada — P-4482</div>
+            <div class="alert-sub">ACTUALIZACION · Motivo fuera de catálogo</div>
+          </div>
+          <div class="alert-time">22:14</div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-dot" style="background:var(--amber)"></div>
+          <div class="alert-content">
+            <div class="alert-title">Nodo besu-nodo-03 con latencia alta</div>
+            <div class="alert-sub">145ms · Atrasado 2 bloques</div>
+          </div>
+          <div class="alert-time">08:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- VERIFY VIEW -->
+<main id="view-verify" style="display:none">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Verificación de Integridad</div>
+      <div class="page-subtitle">Auditoría bajo demanda contra blockchain</div>
+    </div>
+  </div>
+  <div style="max-width:700px;margin:0 auto">
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-title">🔍 Verificar Paciente</div>
+      <div class="verify-input-row">
+        <input class="verify-field" type="text" placeholder="Ingresa el ID del paciente (ej. P-1001)" style="font-size:15px;padding:14px 18px">
+        <button class="verify-btn" style="font-size:14px;padding:14px 22px">Verificar Integridad Ahora →</button>
+      </div>
+    </div>
+    <div class="panel" style="background:var(--green-dim);border-color:rgba(16,185,129,0.2);margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="integrity-badge" style="font-size:20px">✓ ÍNTEGRO</div>
+        <span class="chip green">Coincidencia exacta</span>
+      </div>
+      <div class="hash-row" style="margin-bottom:14px">
+        <div class="hash-box">
+          <div class="hash-box-label">Hash Actual (HIS)</div>
+          <div class="hash-value">3a7fc9d21e884fab9b1ed4c8427ea17f9ac9a7fe0d1c38462ced76e81e31aadc</div>
+        </div>
+        <div class="hash-box">
+          <div class="hash-box-label">Hash Blockchain (Oficial)</div>
+          <div class="hash-value">3a7fc9d21e884fab9b1ed4c8427ea17f9ac9a7fe0d1c38462ced76e81e31aadc</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--green);font-weight:500">El historial clínico actual coincide exactamente con el registro oficial en blockchain.</p>
+      <div style="display:flex;gap:12px;margin-top:12px;font-size:12px;color:var(--text-muted);font-family:var(--mono)">
+        <span>Paciente P-1001</span><span>·</span><span>Verificado a las 14:35:22</span><span>·</span><span>Bloque #482.931</span><span>·</span><span>TX: 0x4c2fa8...</span>
+      </div>
+    </div>
+    <div class="panel" style="background:rgba(239,68,68,0.05);border-color:rgba(239,68,68,0.15)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="integrity-badge" style="color:var(--red);font-size:18px">✗ MODIFICADO — P-2847</div>
+        <span class="chip red">Hash mismatch</span>
+      </div>
+      <div class="hash-row" style="margin-bottom:14px">
+        <div class="hash-box" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:6px;padding:10px">
+          <div class="hash-box-label" style="color:var(--red)">Hash Anterior (Blockchain)</div>
+          <div class="hash-value">9b1ed4c8427ea17f9ac9a7fe0d1c38462ced76e81e31aadc721b8fe14b072472</div>
+        </div>
+        <div class="hash-box" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:6px;padding:10px">
+          <div class="hash-box-label" style="color:var(--amber)">Hash Calculado Actual</div>
+          <div class="hash-value">ae2bc3ddb199441e9b6c1407996d6d7e143cc87e694d91d41761f9a2de3f4472</div>
+        </div>
+      </div>
+      <div class="mismatch-banner">⚠ ALERTA: El registro actual no coincide con el hash en blockchain. Se requiere revisión inmediata.</div>
+      <button class="btn-solid-red" style="flex:none;width:100%;padding:12px">🚨 Marcar para Investigación</button>
+    </div>
+  </div>
+</main>
+
+<!-- ADMIN VIEW -->
+<main id="view-admin" style="display:none">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Administración del Sistema</div>
+      <div class="page-subtitle">Red Besu · Consenso QBFT · Contrato MedicalAudit</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+    <!-- NODE GRID -->
+    <div class="panel" style="grid-column:1/-1">
+      <div class="panel-title">🌐 Salud de la Red Blockchain <span>Última verificación: 14:36:01</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+        <div style="background:var(--bg-surface);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:14px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <div class="pulse"></div>
+            <span style="font-family:var(--mono);font-size:13px;font-weight:600">besu-nodo-01</span>
+            <span class="chip green" style="margin-left:auto">ACTIVO</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:11px;font-family:var(--mono);color:var(--text-muted)">
+            <div>Bloque<br><span style="color:var(--text-primary)">#482.931</span></div>
+            <div>Peers<br><span style="color:var(--text-primary)">3</span></div>
+            <div>Latencia<br><span style="color:var(--green)">12ms</span></div>
+          </div>
+        </div>
+        <div style="background:var(--bg-surface);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:14px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <div class="pulse"></div>
+            <span style="font-family:var(--mono);font-size:13px;font-weight:600">besu-nodo-02</span>
+            <span class="chip green" style="margin-left:auto">ACTIVO</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:11px;font-family:var(--mono);color:var(--text-muted)">
+            <div>Bloque<br><span style="color:var(--text-primary)">#482.931</span></div>
+            <div>Peers<br><span style="color:var(--text-primary)">3</span></div>
+            <div>Latencia<br><span style="color:var(--green)">8ms</span></div>
+          </div>
+        </div>
+        <div style="background:var(--bg-surface);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:14px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <div style="width:7px;height:7px;background:var(--amber);border-radius:50%"></div>
+            <span style="font-family:var(--mono);font-size:13px;font-weight:600">besu-nodo-03</span>
+            <span class="chip amber" style="margin-left:auto">ADVERTENCIA</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:11px;font-family:var(--mono);color:var(--text-muted)">
+            <div>Bloque<br><span style="color:var(--amber)">#482.929</span></div>
+            <div>Peers<br><span style="color:var(--amber)">2</span></div>
+            <div>Latencia<br><span style="color:var(--red)">145ms</span></div>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:var(--amber);font-family:var(--mono)">⚠ Atrasado 2 bloques</div>
+        </div>
+        <div style="background:var(--bg-surface);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:14px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <div class="pulse"></div>
+            <span style="font-family:var(--mono);font-size:13px;font-weight:600">besu-nodo-04</span>
+            <span class="chip green" style="margin-left:auto">ACTIVO</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:11px;font-family:var(--mono);color:var(--text-muted)">
+            <div>Bloque<br><span style="color:var(--text-primary)">#482.931</span></div>
+            <div>Peers<br><span style="color:var(--text-primary)">3</span></div>
+            <div>Latencia<br><span style="color:var(--green)">10ms</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;font-weight:600">Quórum: 3/4 nodos ✓ Operacional</span>
+        <div style="width:200px;height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden">
+          <div style="width:75%;height:100%;background:var(--green);border-radius:3px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="panel">
+      <div class="panel-title">📄 Contrato Inteligente MedicalAudit</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="detail-item"><div class="detail-label">Dirección del Contrato</div><div class="detail-value link">0x7F3c8a2e1b9d4f6c5e0a3b7...A4e2 📋</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="detail-item"><div class="detail-label">Desplegado</div><div class="detail-value">15/01/2026</div></div>
+          <div class="detail-item"><div class="detail-label">Por</div><div class="detail-value">admin@hospital.org</div></div>
+          <div class="detail-item"><div class="detail-label">Red</div><div class="detail-value">Besu Privada</div></div>
+          <div class="detail-item"><div class="detail-label">Total TX</div><div class="detail-value" style="color:var(--blue)">1.284</div></div>
+        </div>
+        <div class="detail-item"><div class="detail-label">Funciones</div><div class="detail-value" style="color:var(--green)">getHash() · updateHash()</div></div>
+        <button class="filter-btn" style="width:100%;padding:11px">Ver en Explorador de Bloques →</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">📜 Transacciones Recientes</div>
+      <table style="width:100%">
+        <thead>
+          <tr>
+            <th style="padding:8px 0;font-size:10px;color:var(--text-muted);text-align:left;border-bottom:1px solid var(--border)">TX Hash</th>
+            <th style="padding:8px 0;font-size:10px;color:var(--text-muted);text-align:left;border-bottom:1px solid var(--border)">Paciente</th>
+            <th style="padding:8px 0;font-size:10px;color:var(--text-muted);text-align:left;border-bottom:1px solid var(--border)">Bloque</th>
+            <th style="padding:8px 0;font-size:10px;color:var(--text-muted);text-align:left;border-bottom:1px solid var(--border)">Hora</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--blue)">0x4c2...fa8</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px">P-1001</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">#482.931</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">14:32</td></tr>
+          <tr><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--blue)">0x8d1...c33</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px">P-2847</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">#482.918</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">13:18</td></tr>
+          <tr><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--blue)">0x1f7...b90</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px">P-0392</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">#482.901</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">11:05</td></tr>
+          <tr><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--blue)">0x9e4...221</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px">P-1547</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">#482.889</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">09:47</td></tr>
+          <tr><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--blue)">0x2a9...d47</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px">P-3311</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">#482.847</td><td style="padding:9px 0;font-family:var(--mono);font-size:11px;color:var(--text-muted)">08:21</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;text-align:right"><a style="font-size:12px;color:var(--blue);text-decoration:none;cursor:pointer">Ver historial completo de transacciones →</a></div>
+    </div>
+  </div>
+</main>
+
+<!-- DRAWER OVERLAY -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-title">Detalle del Evento de Auditoría</div>
+      <div class="drawer-sub" id="drawerSub">13/03/2026 · 13:18:45 UTC</div>
+    </div>
+    <div class="close-btn" onclick="closeDrawer()">✕</div>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-patient">
+      <div class="drawer-patient-id" id="drawerPatient">P-2847</div>
+      <span class="chip red" id="drawerClass">ALERTA_MODIFICACIÓN</span>
+    </div>
+
+    <div class="hash-compare">
+      <div class="hash-compare-box prev">
+        <div class="hash-compare-label">Hash Anterior (Blockchain)</div>
+        <div class="hash-full">9b1ed4c8427ea17f9ac9a7fe0d1c38462ced76e81e31aadc721b8fe14b072472</div>
+      </div>
+      <div class="hash-compare-box next">
+        <div class="hash-compare-label">Hash Nuevo (Calculado)</div>
+        <div class="hash-full">ae2bc3ddb199441e9b6c1407996d6d7e143cc87e694d91d41761f9a2de3f4472</div>
+      </div>
+    </div>
+
+    <div class="mismatch-banner">⚠ Los hashes no coinciden — modificación detectada</div>
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Motivo declarado (HIS)</div>
+        <div class="detail-value">ALTA_MEDICA</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Clasificación</div>
+        <div class="detail-value" style="color:var(--red)">ALERTA_MODIFICACIÓN</div>
+      </div>
+      <div class="detail-item" style="grid-column:1/-1">
+        <div class="detail-label">TX Blockchain</div>
+        <div class="detail-value link">0x8d1dfeb9dc665b6c01253e6a1b36ba29f833c33e ↗</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Bloque</div>
+        <div class="detail-value">#482.918</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Motivo en catálogo</div>
+        <div class="detail-value" style="color:var(--red)">NO JUSTIFICADO</div>
+      </div>
+    </div>
+
+    <div class="drawer-actions">
+      <button class="btn-outline-blue">✓ Marcar como Revisado</button>
+      <button class="btn-solid-red">🚨 Escalar a Cumplimiento</button>
+      <button class="btn-outline-slate">📄 Exportar Evidencia (PDF)</button>
+    </div>
+
+    <div class="activity-log">
+      <div class="activity-title">Registro de Actividad</div>
+      <div class="activity-item">
+        <div class="activity-time">14:35</div>
+        <div class="activity-text">Alerta generada y enviada al auditor clínico</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-time">13:18</div>
+        <div class="activity-text">Evento registrado en blockchain · TX confirmado en bloque #482.918</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-time">13:18</div>
+        <div class="activity-text">Discrepancia de hash detectada · Motivo no encontrado en catálogo</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-time">13:17</div>
+        <div class="activity-text">Notificación recibida del HIS · Evento encolado para procesamiento</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // COUNTDOWN
+  let seconds = 60;
+  setInterval(() => {
+    seconds = seconds <= 1 ? 60 : seconds - 1;
+    const el = document.getElementById('countdown');
+    if (el) el.textContent = seconds + 's';
+  }, 1000);
+
+  // VIEW SWITCHING
+  function showView(view) {
+    ['dashboard','verify','admin'].forEach(v => {
+      document.getElementById('view-' + v).style.display = v === view ? 'block' : 'none';
+    });
+    document.querySelectorAll('.nav-tab').forEach((t, i) => {
+      t.classList.toggle('active', ['dashboard','verify','admin'][i] === view);
+    });
+  }
+
+  // DRAWER
+  function openDrawer(patientId, classification) {
+    document.getElementById('drawerPatient').textContent = patientId;
+    const cls = document.getElementById('drawerClass');
+    cls.textContent = classification;
+    cls.className = 'chip ' + (classification.includes('ALERTA') ? 'red' : classification.includes('CAMBIO') ? 'green' : classification.includes('NUEVO') ? 'blue' : 'slate');
+    document.getElementById('drawerOverlay').classList.add('open');
+    document.getElementById('drawer').classList.add('open');
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawerOverlay').classList.remove('open');
+    document.getElementById('drawer').classList.remove('open');
+  }
+
+  function runVerify() {
+    // Visual feedback only
+    const btn = document.querySelector('.verify-btn');
+    btn.textContent = 'Verificando...';
+    setTimeout(() => { btn.textContent = 'Verificar →'; }, 1500);
+  }
+</script>
+</body>
+</html>
